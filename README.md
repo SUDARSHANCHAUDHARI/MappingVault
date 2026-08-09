@@ -11,6 +11,13 @@
 
 Archives R8/ProGuard mapping.txt per app+version so Play crash stack traces stay de-obfuscatable long after the build dir is gone. Stdlib only. Vault: ~/Documents/MappingVault/<app>/<version>/mapping.txt
 
+## Screenshot
+
+<!-- Add a screenshot at docs/screenshot.png, then uncomment:
+<p align="center"><img src="docs/screenshot.png" alt="MappingVault screenshot" width="640"></p>
+-->
+_Screenshot coming soon._
+
 ## Installation
 
 Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
