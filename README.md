@@ -11,6 +11,15 @@
 
 Archives R8/ProGuard mapping.txt per app+version so Play crash stack traces stay de-obfuscatable long after the build dir is gone. Stdlib only. Vault: ~/Documents/MappingVault/<app>/<version>/mapping.txt
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/MappingVault.git
+cd MappingVault
+```
+
 ## Usage
 
 ```bash
@@ -22,6 +31,10 @@ python3 mapping_vault.py --about
 ## Requirements
 
 - Python 3 (standard library only — no dependencies)
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
