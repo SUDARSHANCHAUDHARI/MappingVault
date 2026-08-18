@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 </p>
 
-Archives R8/ProGuard mapping.txt per app+version so Play crash stack traces stay de-obfuscatable long after the build dir is gone. Stdlib only. Vault: ~/Documents/MappingVault/<app>/<version>/mapping.txt
+Archives R8/ProGuard `mapping.txt` per app and version, so Play crash stack traces stay de-obfuscatable long after the build dir is gone. Stored under `~/Documents/MappingVault/`. Stdlib only.
 
 ## Screenshot
 
