@@ -12,6 +12,7 @@ Usage:
   python3 mapping_vault.py list [--app AppName]
   python3 mapping_vault.py --about
 """
+import os
 import sys
 import json
 import shutil
@@ -27,28 +28,49 @@ ABOUT = ("\n  MappingVault v1.0\n  Author:  Sudarshan Chaudhari\n  Company: Suda
 
 
 def load_index():
-    try:
-        return json.loads(INDEX.read_text())
-    except (OSError, json.JSONDecodeError):
+    # A missing index is empty; an unreadable or malformed one aborts so the next
+    # archive does not overwrite it with a one-entry list.
+    if not INDEX.exists():
         return []
+    try:
+        idx = json.loads(INDEX.read_text())
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"{R}cannot read {INDEX}: {e}{W}"); sys.exit(1)
+    if not isinstance(idx, list):
+        print(f"{R}unexpected format in {INDEX} (expected a list){W}"); sys.exit(1)
+    return idx
 
 
 def save_index(idx):
     VAULT.mkdir(parents=True, exist_ok=True)
-    INDEX.write_text(json.dumps(idx, indent=2))
+    tmp = INDEX.with_name(INDEX.name + ".tmp")
+    tmp.write_text(json.dumps(idx, indent=2))
+    os.replace(tmp, INDEX)
+
+
+def safe_segment(value, label):
+    # --app/--version become folder names inside the vault; keep them there.
+    if not value or value in (".", "..") or "/" in value or "\\" in value or "\0" in value:
+        print(f"{R}invalid {label}: {value!r}{W}"); sys.exit(1)
+    return value
 
 
 def archive(a):
     src = Path(a.mapping)
     if not src.is_file():
         print(f"{R}mapping file not found: {src}{W}"); sys.exit(1)
-    dest_dir = VAULT / a.app / a.version
+    idx = load_index()
+    dest_dir = VAULT / safe_segment(a.app, "--app") / safe_segment(a.version, "--version")
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / "mapping.txt"
     if dest.exists():
-        dest = dest_dir / f"mapping-{datetime.now().strftime('%Y%m%d-%H%M%S')}.txt"
+        stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+        dest = dest_dir / f"mapping-{stamp}.txt"
+        n = 1
+        while dest.exists():  # two archives in the same second must not overwrite
+            dest = dest_dir / f"mapping-{stamp}-{n}.txt"
+            n += 1
     shutil.copy2(src, dest)
-    idx = load_index()
     idx.append({
         "app": a.app, "version": a.version, "code": a.code,
         "file": str(dest), "size": dest.stat().st_size,
